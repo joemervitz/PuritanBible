@@ -80,8 +80,14 @@ def require_auth(f):
 def serve_index():
     return send_from_directory(STATIC_DIR, "index.html")
 
+# Only these files are public. Serving the whole directory would expose
+# bible.db (usernames + password hashes) and the server source.
+PUBLIC_FILES = {"headings.json", "favicon.svg", "favicon-16.png", "favicon-32.png"}
+
 @app.route("/<path:filename>")
 def serve_static(filename):
+    if filename not in PUBLIC_FILES:
+        return jsonify({"error": "Not found"}), 404
     return send_from_directory(STATIC_DIR, filename)
 
 # ── Auth endpoints ──────────────────────────────────────────────────────────

@@ -10,6 +10,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cinzel:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    // Apply the saved reading theme before first paint (avoids a flash of the wrong theme).
+    (function () {
+      var t = 'paper';
+      try { t = localStorage.getItem('puritan_theme') || 'paper'; } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
   <style>
     :root {
       --bg-deep: #0c0a09;
@@ -25,7 +33,43 @@
       --highlight-active: rgba(201, 162, 39, 0.55);
       --note-bg: #241f1a;
       --shadow: 0 4px 24px rgba(0,0,0,0.55);
+      --reading-font: 'EB Garamond', Georgia, 'Times New Roman', serif;
     }
+
+    /* Light reading themes (Night = the original dark palette above) */
+    html[data-theme="paper"] {
+      --bg-deep: #fdfcf9;
+      --bg-panel: #f6f3ed;
+      --bg-card: #ede8df;
+      --border: #ddd5c8;
+      --gold: #84610f;
+      --gold-dim: #a8893c;
+      --text: #26221f;
+      --text-muted: #6d655b;
+      --note-bg: #f3efe7;
+      --shadow: 0 4px 20px rgba(0,0,0,0.12);
+    }
+    html[data-theme="sepia"] {
+      --bg-deep: #f5edd9;
+      --bg-panel: #ece2c9;
+      --bg-card: #e3d7b9;
+      --border: #cfbf9f;
+      --gold: #765610;
+      --gold-dim: #9a7b33;
+      --text: #3a2f23;
+      --text-muted: #6c5e4a;
+      --note-bg: #ede3ca;
+      --shadow: 0 4px 20px rgba(60,40,10,0.15);
+    }
+    html[data-theme="paper"] #auth-screen,
+    html[data-theme="sepia"] #auth-screen { background: var(--bg-deep); }
+    /* Softer highlight fills on light backgrounds so the text stays readable */
+    html[data-theme="paper"] .hl-gold, html[data-theme="sepia"] .hl-gold { background: rgba(201,162,39,0.30); }
+    html[data-theme="paper"] .hl-amber, html[data-theme="sepia"] .hl-amber { background: rgba(217,119,6,0.25); }
+    html[data-theme="paper"] .hl-green, html[data-theme="sepia"] .hl-green { background: rgba(45,138,78,0.22); }
+    html[data-theme="paper"] .hl-blue, html[data-theme="sepia"] .hl-blue { background: rgba(59,130,182,0.22); }
+    html[data-theme="paper"] .hl-purple, html[data-theme="sepia"] .hl-purple { background: rgba(139,92,246,0.20); }
+    html[data-theme="paper"] .hl-crimson, html[data-theme="sepia"] .hl-crimson { background: rgba(185,28,28,0.18); }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -503,52 +547,139 @@
       .scripture-search input:focus { width: 180px; }
     }
 
+    /* The scroll area spans the full column (scrollbar at the edge); the text
+       is centred with padding so lines stay ~65–75 characters at any size. */
     .reader-content {
       flex: 1;
       overflow-y: auto;
-      padding: 1.75rem 2rem 3rem;
-      max-width: 720px;
-      margin: 0 auto;
       width: 100%;
-      font-size: var(--bible-font-size, 1.15rem);
+      font-family: var(--reading-font);
+      font-size: var(--bible-font-size, 1.2rem);
+      line-height: 1.8;
+      padding: 2.5rem max(1.5rem, calc((100% - 34em) / 2)) 4rem;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .chapter-title {
+      text-align: center;
+      margin: 0 0 1.75rem;
+      line-height: 1.2;
+    }
+    .chapter-title .ct-book {
+      display: block;
+      font-family: 'Cinzel', serif;
+      font-size: 0.8em;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .chapter-title .ct-num {
+      display: block;
+      font-size: 2.6em;
+      font-weight: 400;
+      color: var(--gold);
+      margin-top: 0.1em;
     }
 
     .verse-block {
-      margin-bottom: 0.85rem;
+      margin-bottom: 0.6rem;
       position: relative;
     }
 
     .section-heading {
-      font-family: 'Cinzel', serif;
-      font-size: 0.95rem;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      color: var(--gold);
-      text-transform: uppercase;
-      margin: 1.8rem 0 0.6rem;
-      padding-bottom: 0.4rem;
-      border-bottom: 1px solid var(--border);
+      font-family: var(--reading-font);
+      font-size: 0.95em;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--text-muted);
+      margin: 1.9em 0 0.5em;
       line-height: 1.4;
     }
 
+    .chapter-title + .section-heading,
     .section-heading:first-child {
       margin-top: 0;
     }
 
     .verse-num {
-      font-family: 'Cinzel', serif;
-      font-size: 0.7em;
-      color: var(--gold-dim);
-      margin-right: 0.4rem;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      font-size: 0.55em;
+      font-weight: 600;
+      color: var(--text-muted);
+      opacity: 0.75;
+      margin-right: 0.2em;
       vertical-align: super;
+      line-height: 0;
       user-select: none;
+      cursor: pointer;
     }
+    .verse-num:hover { color: var(--gold); opacity: 1; }
 
     .verse-text {
       display: inline;
       font-size: 1em;
-      line-height: 1.75;
     }
+
+    /* Paragraph layout: verses flow together like a printed Bible */
+    .reader-content p.para {
+      margin: 0 0 1em;
+      text-align: left;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+    }
+    .reader-content p.para .verse-block {
+      display: inline;
+      margin: 0;
+    }
+    .reader-content p.para:empty { display: none; }
+
+    /* Chapters stacked by continuous scrolling */
+    section.chapter + section.chapter { margin-top: 3.5em; padding-top: 2.5em; border-top: 1px solid var(--border); }
+
+    /* Psalm titles (superscriptions) */
+    .psalm-title, .pl.sup {
+      font-style: italic;
+      font-size: 0.92em;
+      color: var(--text-muted);
+    }
+    .psalm-title { margin: 0 0 0.9em; }
+    .pl.sup { margin-bottom: 0.35em; }
+
+    /* Poetry: one line per poetic line, hanging indents, verse numbers in a gutter */
+    .stanza { margin: 0 0 1.1em; }
+    .verse-block.poetry {
+      display: block;
+      position: relative;
+      padding-left: 1.9em;
+    }
+    .stanza .verse-block.poetry { margin: 0; }
+    .verse-block.poetry .verse-num {
+      position: absolute;
+      left: 0;
+      top: 0.95em;
+      vertical-align: baseline;
+      line-height: 1;
+    }
+    .pl { display: block; }
+    .pl.l1 { padding-left: 1.5em; text-indent: -1.5em; }
+    .pl.l2 { padding-left: 3em; text-indent: -1.5em; }
+    .pl.l3 { padding-left: 4.5em; text-indent: -1.5em; }
+    .para-gap { height: 0.6em; }
+    @media (max-width: 720px) {
+      .verse-block.poetry { padding-left: 1.5em; }
+      .pl.l1 { padding-left: 1em; text-indent: -1em; }
+      .pl.l2 { padding-left: 2em; text-indent: -1em; }
+      .pl.l3 { padding-left: 3em; text-indent: -1em; }
+    }
+
+    /* Red-letter words of Christ (optional) */
+    :root { --red-letter: #d9776b; }
+    html[data-theme="paper"] { --red-letter: #a3221c; }
+    html[data-theme="sepia"] { --red-letter: #962a19; }
+    .reader-content.red-letter .woj { color: var(--red-letter); }
+    .reader-content.no-vnums .verse-num { display: none; }
 
     .font-size-controls {
       display: inline-flex;
@@ -902,7 +1033,9 @@
       position: fixed;
       bottom: 1.5rem;
       left: 50%;
-      transform: translateX(-50%) translateY(120%);
+      transform: translateX(-50%) translateY(calc(100% + 2rem));
+      opacity: 0;
+      pointer-events: none;
       background: var(--bg-card);
       border: 1px solid var(--gold-dim);
       color: var(--text);
@@ -910,11 +1043,11 @@
       border-radius: 3px;
       font-size: 0.95rem;
       z-index: 200;
-      transition: transform 0.3s ease;
+      transition: transform 0.3s ease, opacity 0.3s ease;
       box-shadow: var(--shadow);
     }
 
-    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
     /* Mobile toggle buttons */
     .mobile-toggles {
@@ -948,6 +1081,110 @@
       justify-content: center;
     }
     #selection-bar.visible { transform: translateX(-50%) translateY(0); }
+
+    /* ========== READING SETTINGS POPOVER ========== */
+    .settings-wrap { position: relative; }
+    .toolbar-icon-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--reading-font);
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0.35rem 0.6rem;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .toolbar-icon-btn:hover, .toolbar-icon-btn[aria-expanded="true"] { color: var(--text); border-color: var(--gold-dim); }
+    .settings-pop {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: 260px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      box-shadow: var(--shadow);
+      padding: 0.9rem;
+      z-index: 80;
+      display: none;
+      font-size: 0.9rem;
+    }
+    .settings-pop.open { display: block; }
+    .settings-row { margin-bottom: 0.8rem; }
+    .settings-row:last-child { margin-bottom: 0; }
+    .settings-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+    .seg { display: flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+    .seg button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-right: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.3rem;
+      cursor: pointer;
+    }
+    .seg button:last-child { border-right: none; }
+    .seg button:hover { color: var(--text); }
+    .seg button.active { background: var(--bg-card); color: var(--text); font-weight: 600; }
+    .settings-hint { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+    .settings-hint kbd {
+      font-family: system-ui, sans-serif;
+      font-size: 0.72rem;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0 0.3rem;
+      background: var(--bg-card);
+    }
+
+    /* ========== FOCUS MODE ========== */
+    body.focus-mode .app-header,
+    body.focus-mode .nav-panel,
+    body.focus-mode .notes-panel,
+    body.focus-mode .reader-toolbar,
+    body.focus-mode #net-disclaimer { display: none !important; }
+    body.focus-mode .main-layout { grid-template-columns: 1fr !important; }
+    body.focus-mode .reader-content { padding-top: 3.5rem; }
+    body.focus-mode .reader-bottom-nav { opacity: 0.35; transition: opacity 0.2s; }
+    body.focus-mode .reader-bottom-nav:hover { opacity: 1; }
+    #focus-exit {
+      display: none;
+      position: fixed;
+      top: 0.75rem;
+      right: 1rem;
+      z-index: 45;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      opacity: 0.35;
+      font-family: inherit;
+      font-size: 0.8rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+    #focus-exit:hover { opacity: 1; border-color: var(--border); }
+    body.focus-mode #focus-exit { display: block; }
+
+    /* ========== LAYOUT FIXES ========== */
+    #translation-select { width: auto; }
+    .nav-panel-content { display: flex; flex-direction: column; gap: 1.1rem; min-height: 100%; }
+    .notes-header { padding-left: 2.6rem; }
+    @media (max-width: 720px) {
+      /* .nav-panel {display:flex} above overrides the earlier mobile "hidden" rule */
+      .nav-panel:not(.open) { display: none; }
+      .user-info strong { display: none; }
+      .reader-content { padding-top: 1.75rem; }
+    }
 
     /* Mobile: make verse text easier to select via long-press drag */
     @media (max-width: 720px) {
@@ -1103,7 +1340,7 @@
         <button class="btn btn-ghost notes-only" id="btn-notes-toggle" style="padding:0.4rem 0.7rem;font-size:0.8rem;">Notes</button>
       </div>
       <div class="user-info">
-        <span>Welcome, <strong id="current-user-name"></strong></span>
+        <strong id="current-user-name"></strong>
         <button class="btn btn-ghost" id="btn-logout" style="padding:0.4rem 0.8rem;font-size:0.8rem;">Sign Out</button>
       </div>
     </header>
@@ -1146,13 +1383,68 @@
             <option value="kjv">KJV</option>
             <option value="net">NET</option>
           </select>
-          <div class="font-size-controls" title="Bible text size">
-            <button type="button" class="btn btn-ghost" id="btn-font-down" title="Decrease text size">A−</button>
-            <span class="font-size-label" id="font-size-label">100%</span>
-            <button type="button" class="btn btn-ghost" id="btn-font-up" title="Increase text size">A+</button>
+          <div class="settings-wrap">
+            <button type="button" class="toolbar-icon-btn" id="btn-settings" title="Reading settings" aria-expanded="false" aria-haspopup="true">Aa</button>
+            <div class="settings-pop" id="settings-pop" role="dialog" aria-label="Reading settings">
+              <div class="settings-row">
+                <div class="settings-label">Theme</div>
+                <div class="seg" data-setting="theme">
+                  <button type="button" data-value="paper">Paper</button>
+                  <button type="button" data-value="sepia">Sepia</button>
+                  <button type="button" data-value="night">Night</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-label">Layout</div>
+                <div class="seg" data-setting="layout">
+                  <button type="button" data-value="para">Paragraphs</button>
+                  <button type="button" data-value="verse">Verse by verse</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-label">Typeface</div>
+                <div class="seg" data-setting="font">
+                  <button type="button" data-value="garamond" style="font-family:'EB Garamond',serif;">Garamond</button>
+                  <button type="button" data-value="georgia" style="font-family:Georgia,serif;">Georgia</button>
+                  <button type="button" data-value="sans" style="font-family:system-ui,sans-serif;">Sans</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-label">Text size</div>
+                <div class="font-size-controls" title="Bible text size">
+                  <button type="button" class="btn btn-ghost" id="btn-font-down" title="Decrease text size">A−</button>
+                  <span class="font-size-label" id="font-size-label">100%</span>
+                  <button type="button" class="btn btn-ghost" id="btn-font-up" title="Increase text size">A+</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-label">Verse numbers</div>
+                <div class="seg" data-setting="vnums">
+                  <button type="button" data-value="show">Show</button>
+                  <button type="button" data-value="hide">Hide</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-label">Scrolling</div>
+                <div class="seg" data-setting="scroll">
+                  <button type="button" data-value="continuous">Continuous</button>
+                  <button type="button" data-value="chapter">One chapter</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div class="settings-label">Words of Christ</div>
+                <div class="seg" data-setting="redletter">
+                  <button type="button" data-value="off">Plain</button>
+                  <button type="button" data-value="on">Red letter</button>
+                </div>
+              </div>
+              <div class="settings-row settings-hint">
+                <kbd>←</kbd> <kbd>→</kbd> chapter &nbsp; <kbd>/</kbd> search &nbsp; <kbd>F</kbd> focus &nbsp; <kbd>Esc</kbd> exit<br>
+                Select text to highlight or add a note.
+              </div>
+            </div>
           </div>
-          <button class="btn btn-ghost" id="btn-highlight-verse" style="padding:0.4rem 0.75rem;font-size:0.8rem;" title="Highlight the whole current verse under cursor or selection">Highlight Verse</button>
-          <button class="btn" id="btn-add-note" style="padding:0.4rem 0.75rem;font-size:0.8rem;" disabled>Add Note</button>
+          <button type="button" class="toolbar-icon-btn" id="btn-focus" title="Focus mode — hide everything but the text (F)" style="font-size:0.8rem;">Focus</button>
         </div>
         <div class="reader-content" id="reader-content">
           <div class="loading">Select a book and chapter to begin reading.</div>
@@ -1229,6 +1521,7 @@
   </div>
 
   <div class="toast" id="toast"></div>
+  <button type="button" id="focus-exit" title="Exit focus mode (Esc)">Exit focus</button>
 
   <script>
     // ========== DATA ==========
@@ -1305,12 +1598,18 @@
     let currentUser = null;
     let currentBook = "Genesis";
     let currentChapter = 1;
-    let currentVerses = []; // {verse, text}
     let currentTranslation = storageGet('puritan_translation') || 'kjv';
     let netDisclaimerDismissed = storageGet('puritan_net_disclaimer_dismissed') === 'true';
     let sectionHeadings = null; // loaded from headings.json
     let pendingSelection = null; // { text, book, chapter, verseStart, verseEnd, startOffset, endOffset, type: 'verse'|'range' }
     let editingNoteId = null;
+    let loadSeq = 0; // increments per chapter load; stale responses are dropped
+    // Reading preferences
+    let readerLayout = storageGet('puritan_layout') || 'para';     // 'para' | 'verse'
+    let readerFont = storageGet('puritan_font') || 'garamond';      // 'garamond' | 'georgia' | 'sans'
+    let showVerseNums = storageGet('puritan_vnums') !== 'hide';
+    let scrollMode = storageGet('puritan_scroll') || 'continuous'; // 'continuous' | 'chapter'
+    let redLetter = storageGet('puritan_redletter') === 'on';
 
     // ========== STORAGE HELPERS ==========
     // In-memory only — never touches window.localStorage.
@@ -1526,6 +1825,7 @@
         document.getElementById('auth-screen').style.display = 'none';
         document.getElementById('app-screen').style.display = 'flex';
         document.getElementById('current-user-name').textContent = currentUser;
+        restorePassage();
         populateBooks();
         // Fetch user data from server before rendering
         await fetchUserData();
@@ -1571,6 +1871,8 @@
           currentChapter = i;
           loadChapter(currentBook, currentChapter);
           renderChapterGrid();
+          // On phones the panel overlays the text — close it once a chapter is picked
+          document.getElementById('nav-panel').classList.remove('open');
         });
         grid.appendChild(btn);
       }
@@ -1586,7 +1888,7 @@
     document.getElementById('verse-input').addEventListener('change', e => {
       const v = parseInt(e.target.value, 10);
       if (!v) return;
-      const el = document.getElementById('v-' + v);
+      const el = getVerseEl(currentBook, currentChapter, v);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         el.style.outline = '2px solid var(--gold)';
@@ -1652,41 +1954,196 @@
       return sectionHeadings[book][String(chapter)] || [];
     }
 
+    // ========== CHAPTER LOADING ==========
+    // The reader holds a stack of chapter <section>s. loadChapter() jumps to a
+    // chapter (clearing the stack); with continuous scrolling the next chapter is
+    // appended as the reader nears the bottom.
+    var chapterData = {};     // 'translation|Book|ch' -> { book, chapter, verses, subtitle, subtitleInText }
+    var loadedSections = [];  // keys of rendered chapters, top to bottom
+    var loadingNext = false;
+
+    function chapterKey(book, chapter, translation) {
+      return (translation || currentTranslation || 'kjv') + '|' + book + '|' + chapter;
+    }
+
+    function verseElId(book, chapter, verse) {
+      return 'v-' + BOOKS.findIndex(function (b) { return b.name === book; }) + '-' + chapter + '-' + verse;
+    }
+    function getVerseEl(book, chapter, verse) {
+      return document.getElementById(verseElId(book, chapter, verse));
+    }
+
+    function nextRef(book, chapter) {
+      var idx = BOOKS.findIndex(function (b) { return b.name === book; });
+      if (idx < 0) return null;
+      if (chapter < BOOKS[idx].chapters) return { book: book, chapter: chapter + 1 };
+      if (idx < BOOKS.length - 1) return { book: BOOKS[idx + 1].name, chapter: 1 };
+      return null;
+    }
+
+    function updateNetDisclaimer() {
+      var el = document.getElementById('net-disclaimer');
+      if (el) el.style.display = (currentTranslation === 'net' && !netDisclaimerDismissed) ? 'block' : 'none';
+    }
+
+    async function getChapter(book, chapter) {
+      var key = chapterKey(book, chapter);
+      if (chapterData[key]) return chapterData[key];
+      var translation = currentTranslation || 'kjv';
+      var results = await Promise.allSettled([
+        fetchTranslation(translation, encodeURIComponent(book + ' ' + chapter)),
+        fetchStructure(translation, book, chapter),
+        loadSectionHeadings()
+      ]);
+      var legacy = results[0].status === 'fulfilled' ? results[0].value : null;
+      var structure = results[1].status === 'fulfilled' ? results[1].value : null;
+      if (!structure && results[1].reason) console.warn('Paragraph/poetry data unavailable:', results[1].reason);
+      if ((!legacy || !legacy.length) && !structure) {
+        throw results[0].reason || new Error('No verses returned');
+      }
+      var ch = buildChapter(book, chapter, legacy, structure);
+      chapterData[key] = ch;
+      return ch;
+    }
+
     async function loadChapter(book, chapter) {
       currentBook = book || currentBook;
       currentChapter = chapter || currentChapter;
       const content = document.getElementById('reader-content');
       if (!content) return;
       content.innerHTML = '<div class="loading">Loading the sacred text…</div>';
-      const refEl = document.getElementById('ref-display');
-      if (refEl) refEl.textContent = currentBook + ' ' + currentChapter;
-      const translation = currentTranslation || 'kjv';
+      loadedSections = [];
+      setCurrentPassage(currentBook, currentChapter);
+      // Ignore responses for chapters the reader has already navigated away from
+      const seq = ++loadSeq;
+      loadingNext = false;
       try {
-        // Load headings and chapter text in parallel
-        const q = encodeURIComponent(currentBook + ' ' + currentChapter);
-        const [_, headingsData] = await Promise.all([
-          fetchTranslation(translation, q).then(function (verses) {
-            if (!verses || !verses.length) throw new Error('No verses returned');
-            currentVerses = verses;
-          }),
-          loadSectionHeadings()
-        ]);
-        renderChapter();
-        // Show/hide NET disclaimer
-        var netDisclaimer = document.getElementById('net-disclaimer');
-        if (netDisclaimer) {
-          if (translation === 'net' && !netDisclaimerDismissed) {
-            netDisclaimer.style.display = 'block';
-          } else {
-            netDisclaimer.style.display = 'none';
-          }
-        }
+        var ch = await getChapter(currentBook, currentChapter);
+        if (seq !== loadSeq) return;
+        content.innerHTML = '';
+        appendSection(ch);
+        updateNetDisclaimer();
         // Scroll to top of new chapter (needed especially for mobile Chrome
         // which preserves scroll position across content changes)
         content.scrollTop = 0;
         window.scrollTo(0, 0);
+        maybeLoadNext();
       } catch (err) {
-        content.innerHTML = '<div class="error-msg">Could not load passage.<br>' + err.message + '<br>Please try again.</div>';
+        if (seq !== loadSeq) return;
+        content.innerHTML = '<div class="error-msg">Could not load passage.<br>' + escapeHtml(err.message) + '<br>Please try again.</div>';
+      }
+    }
+
+    // Updates the reference, title, URL and chapter grid without reloading text
+    function setCurrentPassage(book, chapter) {
+      var bookChanged = book !== currentBook;
+      currentBook = book;
+      currentChapter = chapter;
+      var refEl = document.getElementById('ref-display');
+      if (refEl) refEl.textContent = book + ' ' + chapter;
+      document.title = book + ' ' + chapter + ' · Puritan Bible';
+      var sel = document.getElementById('book-select');
+      if (sel && (bookChanged || sel.value !== book)) sel.value = book;
+      if (document.getElementById('chapter-grid').children.length) renderChapterGrid();
+      rememberPassage();
+    }
+
+    function appendSection(ch) {
+      var content = document.getElementById('reader-content');
+      var sec = document.createElement('section');
+      sec.className = 'chapter';
+      sec.dataset.book = ch.book;
+      sec.dataset.chapter = String(ch.chapter);
+      sec.dataset.key = chapterKey(ch.book, ch.chapter);
+      sec.innerHTML = renderChapterHtml(ch);
+      content.appendChild(sec);
+      loadedSections.push(sec.dataset.key);
+      applyReaderClasses();
+      // Keep the DOM small: drop chapters far above the reader (keeping scroll position)
+      while (loadedSections.length > 5) {
+        var first = content.querySelector('section.chapter');
+        var anchor = content.lastElementChild;
+        if (!first || first === anchor) break;
+        var before = anchor.getBoundingClientRect().top;
+        first.remove();
+        loadedSections.shift();
+        // Undo the jump (browser scroll anchoring may already have done so)
+        var diff = anchor.getBoundingClientRect().top - before;
+        if (diff) {
+          window.scrollBy(0, diff);
+          var rest = anchor.getBoundingClientRect().top - before;
+          if (rest) content.scrollTop += rest;
+        }
+      }
+    }
+
+    async function maybeLoadNext() {
+      if (scrollMode !== 'continuous' || loadingNext || !loadedSections.length) return;
+      var content = document.getElementById('reader-content');
+      if (!content) return;
+      // Works whether the window or the reader panel is the scrolling element
+      var innerLeft = content.scrollHeight - content.scrollTop - content.clientHeight;
+      var outerLeft = content.getBoundingClientRect().bottom - window.innerHeight;
+      if (innerLeft > 900 || outerLeft > 900) return;
+      var lastKey = loadedSections[loadedSections.length - 1].split('|');
+      var nr = nextRef(lastKey[1], parseInt(lastKey[2], 10));
+      if (!nr) return;
+      var seq = loadSeq;
+      loadingNext = true;
+      try {
+        var ch = await getChapter(nr.book, nr.chapter);
+        if (seq !== loadSeq) return;
+        appendSection(ch);
+      } catch (e) {
+        console.warn('Could not load next chapter:', e);
+      } finally {
+        if (seq === loadSeq) loadingNext = false;
+      }
+      maybeLoadNext();
+    }
+
+    // Track which chapter the reader is in as they scroll
+    var scrollTicking = false;
+    function onReaderScroll() {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(function () {
+        scrollTicking = false;
+        var secs = document.querySelectorAll('#reader-content section.chapter');
+        if (!secs.length) return;
+        var probe = 140;
+        var current = secs[0];
+        secs.forEach(function (s) { if (s.getBoundingClientRect().top <= probe) current = s; });
+        var b = current.dataset.book, c = parseInt(current.dataset.chapter, 10);
+        if (b !== currentBook || c !== currentChapter) setCurrentPassage(b, c);
+        maybeLoadNext();
+      });
+    }
+    window.addEventListener('scroll', onReaderScroll, { passive: true });
+    document.getElementById('reader-content').addEventListener('scroll', onReaderScroll, { passive: true });
+
+    // ========== READING POSITION (last passage + URL hash, e.g. #John.3) ==========
+
+    function rememberPassage() {
+      storageSet('puritan_last_ref', currentBook + '|' + currentChapter);
+      var hash = '#' + currentBook.replace(/ /g, '_') + '.' + currentChapter;
+      if (location.hash !== hash) {
+        try { history.replaceState(null, '', hash); } catch (e) { /* sandboxed */ }
+      }
+    }
+
+    function restorePassage() {
+      var book = null, ch = null;
+      var m = decodeURIComponent(location.hash || '').match(/^#(.+)\.(\d+)$/);
+      if (m) { book = m[1].replace(/_/g, ' '); ch = parseInt(m[2], 10); }
+      else {
+        var saved = (storageGet('puritan_last_ref') || '').split('|');
+        if (saved.length === 2) { book = saved[0]; ch = parseInt(saved[1], 10); }
+      }
+      var b = BOOKS.find(function (x) { return x.name === book; });
+      if (b && ch >= 1 && ch <= b.chapters) {
+        currentBook = b.name;
+        currentChapter = ch;
       }
     }
 
@@ -1724,145 +2181,300 @@
     }
     window.loadChapter = loadChapter;
 
-    function renderChapter() {
-      const content = document.getElementById('reader-content');
-      if (!content) return;
-      const data = getUserData(ensureUser());
+    // ========== PARAGRAPHS & POETRY ==========
+    // bible.helloao.org (Free Use Bible API) marks paragraphs, poetry lines,
+    // Psalm titles and the words of Christ. Its wording can differ slightly from
+    // the text sources above, and saved highlights are character offsets into
+    // that text — so the text above stays canonical and only the *structure* is
+    // mapped onto it, word by word. Verses whose words don't line up fall back
+    // to plain rendering.
+    var STRUCTURE_IDS = { kjv: 'eng_kjv', net: 'eng_net' };
+    var USFM = ['GEN','EXO','LEV','NUM','DEU','JOS','JDG','RUT','1SA','2SA','1KI','2KI','1CH','2CH',
+      'EZR','NEH','EST','JOB','PSA','PRO','ECC','SNG','ISA','JER','LAM','EZK','DAN','HOS','JOL','AMO',
+      'OBA','JON','MIC','NAM','HAB','ZEP','HAG','ZEC','MAL','MAT','MRK','LUK','JHN','ACT','ROM','1CO',
+      '2CO','GAL','EPH','PHP','COL','1TH','2TH','1TI','2TI','TIT','PHM','HEB','JAS','1PE','2PE','1JN',
+      '2JN','3JN','JUD','REV'];
 
-      // Get section headings for this chapter
-      const chapterHeadings = getHeadingsForChapter(currentBook, currentChapter);
-      const headingMap = {};
-      chapterHeadings.forEach(function (h) {
-        headingMap[h.verse] = h.heading;
-      });
-
-      let html = '';
-      currentVerses.forEach(function (v) {
-        // Inject section heading before this verse if one exists
-        if (headingMap[v.verse]) {
-          html += '<div class="section-heading">' + escapeHtml(headingMap[v.verse]) + '</div>';
+    async function fetchStructure(translation, book, chapter) {
+      var tid = STRUCTURE_IDS[translation];
+      var code = USFM[BOOKS.findIndex(function (b) { return b.name === book; })];
+      if (!tid || !code) return null;
+      var res = await fetch('https://bible.helloao.org/api/' + tid + '/' + code + '/' + chapter + '.json');
+      if (!res.ok) throw new Error('Structure API error ' + res.status);
+      var json = await res.json();
+      var items = (json.chapter && json.chapter.content) || [];
+      var out = { subtitle: '', verses: {} };
+      var breakPending = false;
+      items.forEach(function (it) {
+        if (it.type === 'hebrew_subtitle') {
+          out.subtitle = flattenContent(it.content).map(function (p) { return p.text; }).join(' ');
+        } else if (it.type === 'line_break') {
+          breakPending = true;
+        } else if (it.type === 'verse') {
+          var pieces = flattenContent(it.content);
+          var pilcrow = pieces.length && /^\s*¶/.test(pieces[0].text);
+          if (pilcrow) pieces[0].text = pieces[0].text.replace(/^\s*¶\s*/, '');
+          out.verses[it.number] = {
+            pieces: pieces.filter(function (p) { return p.text.trim(); }),
+            breakBefore: breakPending || pilcrow
+          };
+          breakPending = false;
         }
-
-        const verseHighlights = data.highlights.filter(function (h) {
-          // Match translation: existing highlights without translation default to 'kjv'
-          var hlTranslation = h.translation || 'kjv';
-          if (hlTranslation !== (currentTranslation || 'kjv')) return false;
-          return h.book === currentBook && h.chapter === currentChapter &&
-            (h.type === 'verse'
-              ? Number(h.verse) === Number(v.verse)
-              : (Number(h.verseStart) <= Number(v.verse) && Number(h.verseEnd) >= Number(v.verse)));
-        });
-
-        // Word/range highlights for this exact verse
-        const precise = verseHighlights.filter(function (h) {
-          return h.type === 'range' && Number(h.verseStart) === Number(v.verse) && Number(h.verseEnd) === Number(v.verse);
-        });
-
-        var textHtml;
-        if (precise.length) {
-          // Build with markers using index-based tokens (safe for any id)
-          var parts = [{ t: v.text, hl: null }];
-          precise.forEach(function (h) {
-            var start = Math.max(0, Math.min(Number(h.startOffset) || 0, v.text.length));
-            var end = Math.max(start, Math.min(Number(h.endOffset) || v.text.length, v.text.length));
-            var next = [];
-            parts.forEach(function (p) {
-              if (p.hl) { next.push(p); return; }
-              var s = p.t;
-              // Map offsets relative to original — only split unhighlighted plain segments
-              // For simplicity, apply against the original full text once at the end
-              next.push(p);
-            });
-            parts = next;
-          });
-
-          // Sweep-line: collect open/close events at original text positions,
-          // then build HTML in a single pass so overlapping highlights don't
-          // corrupt each other's offsets.
-          var events = [];
-          precise.forEach(function (h, idx) {
-            var start = Math.max(0, Math.min(Number(h.startOffset) || 0, v.text.length));
-            var end = Math.max(start, Math.min(Number(h.endOffset) || v.text.length, v.text.length));
-            var color = h.color || 'gold';
-            var hasNote = data.notes.some(function (n) { return n.highlightId === h.id; });
-            var cls = 'word-highlight hl-' + color + (hasNote ? ' active-note' : '');
-            events.push({ pos: start, type: 'open', idx: idx, cls: cls, hid: h.id });
-            events.push({ pos: end, type: 'close', idx: idx });
-          });
-          // Sort: opens before closes at same position; higher idx first for
-          // opens (so inner highlights open before outer), lower idx first for
-          // closes (so inner highlights close before outer).
-          events.sort(function (a, b) {
-            if (a.pos !== b.pos) return a.pos - b.pos;
-            if (a.type !== b.type) return a.type === 'open' ? -1 : 1;
-            return a.type === 'open' ? b.idx - a.idx : a.idx - b.idx;
-          });
-          var htmlParts = [];
-          var evIdx = 0;
-          for (var ci = 0; ci <= v.text.length; ci++) {
-            while (evIdx < events.length && events[evIdx].pos === ci && events[evIdx].type === 'close') {
-              htmlParts.push('</span>');
-              evIdx++;
-            }
-            while (evIdx < events.length && events[evIdx].pos === ci && events[evIdx].type === 'open') {
-              htmlParts.push('<span class="' + events[evIdx].cls + '" data-hid="' + events[evIdx].hid + '">');
-              evIdx++;
-            }
-            if (ci < v.text.length) htmlParts.push(escapeHtml(v.text[ci]));
-          }
-          textHtml = htmlParts.join('');
-        } else {
-          textHtml = escapeHtml(v.text);
-        }
-
-        var verseHL = verseHighlights.find(function (h) { return h.type === 'verse'; });
-        var classes = ['verse-text'];
-        if (verseHL) {
-          classes.push('highlight');
-          classes.push('hl-' + (verseHL.color || 'gold'));
-          if (data.notes.some(function (n) { return n.highlightId === verseHL.id; })) {
-            classes.push('active-note');
-          }
-        }
-
-        html += '<div class="verse-block" id="v-' + v.verse + '">' +
-          '<span class="verse-num" data-verse="' + v.verse + '" title="Click to highlight this verse">' + v.verse + '</span> ' +
-          '<span class="' + classes.join(' ') + '" data-verse="' + v.verse + '"' +
-          (verseHL ? ' data-hid="' + verseHL.id + '"' : '') + '>' + textHtml + '</span></div>';
       });
-      content.innerHTML = html;
+      return out;
+    }
 
-      // Click verse number → highlight whole verse with selected colour
-      content.querySelectorAll('.verse-num').forEach(function (el) {
-        el.addEventListener('click', function (e) {
-          e.stopPropagation();
-          var vn = parseInt(el.dataset.verse, 10);
-          var verseObj = currentVerses.find(function (x) { return x.verse === vn; });
-          if (!verseObj) return;
-          addHighlight({
-            text: verseObj.text,
-            book: currentBook,
-            chapter: currentChapter,
-            verse: vn,
-            verseStart: vn,
-            verseEnd: vn,
-            type: 'verse',
-            color: selectedColor
-          });
-          showToast('Verse ' + vn + ' highlighted');
-        });
+    // -> [{ text, level, jesus, lineBreakAfter }]
+    function flattenContent(content) {
+      var pieces = [];
+      (content || []).forEach(function (c) {
+        if (typeof c === 'string') pieces.push({ text: c, level: 0, jesus: false, lineBreakAfter: false });
+        else if (c && typeof c.text === 'string') pieces.push({ text: c.text, level: c.poem || 0, jesus: !!c.wordsOfJesus, lineBreakAfter: false });
+        else if (c && c.lineBreak && pieces.length) pieces[pieces.length - 1].lineBreakAfter = true;
       });
+      return pieces;
+    }
 
-      // Click highlighted text → show context popup
-      content.querySelectorAll('.word-highlight, .verse-text.highlight').forEach(function (el) {
-        el.addEventListener('click', function (e) {
-          e.stopPropagation();
-          var hid = el.dataset.hid;
-          if (!hid) return;
-          showHighlightPopup(hid, e.clientX, e.clientY);
+    var WORD_RE = /[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu;
+    function wordsOf(s) {
+      var out = [], m;
+      WORD_RE.lastIndex = 0;
+      while ((m = WORD_RE.exec(s))) out.push({ w: m[0].toLowerCase(), start: m.index, end: m.index + m[0].length });
+      return out;
+    }
+
+    // Combine canonical verses with structure into the chapter model
+    function buildChapter(book, chapter, legacy, structure) {
+      var verses;
+      if (legacy && legacy.length) {
+        verses = legacy.map(function (v) { return { verse: Number(v.verse), text: v.text }; });
+      } else {
+        // Only the structure source answered: use its text as canonical
+        verses = Object.keys(structure.verses).map(function (n) {
+          return { verse: Number(n), text: structure.verses[n].pieces.map(function (p) { return p.text.trim(); }).join(' ') };
         });
+      }
+      var subtitle = structure ? structure.subtitle : '';
+      var subWords = subtitle ? wordsOf(subtitle) : [];
+      var subtitleInText = false;
+      if (subWords.length && verses.length) {
+        var first = wordsOf(verses[0].text);
+        var n = Math.min(subWords.length, 4);
+        subtitleInText = first.length >= n && subWords.slice(0, n).every(function (w, i) { return first[i].w === w.w; });
+      }
+      verses.forEach(function (v, i) {
+        v.breakBefore = false; v.poetry = false; v.lines = null; v.jesus = [];
+        var sv = structure && structure.verses[v.verse];
+        if (!sv) return;
+        v.breakBefore = sv.breakBefore;
+        v.poetry = sv.pieces.some(function (p) { return p.level > 0; });
+        alignVerse(v, sv.pieces, i === 0 && subtitleInText ? subWords : []);
+      });
+      return { book: book, chapter: chapter, verses: verses, subtitle: subtitle, subtitleInText: subtitleInText };
+    }
+
+    function alignVerse(v, pieces, prefixWords) {
+      var L = v.text;
+      var lw = wordsOf(L);
+      var counts = pieces.map(function (p) { return wordsOf(p.text).length; });
+      var total = counts.reduce(function (a, b) { return a + b; }, 0);
+      var prefixN = 0;
+      if (prefixWords.length && lw.length === total + prefixWords.length &&
+          prefixWords.every(function (w, i) { return lw[i].w === w.w; })) {
+        prefixN = prefixWords.length;
+      }
+      var firstLevel = (pieces.find(function (p) { return p.level > 0; }) || { level: 1 }).level;
+      var hw = wordsOf(pieces.map(function (p) { return p.text; }).join(' '));
+      var aligned = total > 0 && lw.length === total + prefixN &&
+        lw[prefixN].w === hw[0].w && lw[lw.length - 1].w === hw[hw.length - 1].w;
+      if (!aligned) {
+        if (v.poetry) v.lines = [{ start: 0, level: firstLevel }];
+        return;
+      }
+      // Boundary (char offset in L) where each piece starts; includes leading
+      // punctuation such as an opening quotation mark.
+      var starts = [], w = prefixN;
+      pieces.forEach(function (p, i) {
+        if (!counts[i]) { starts.push(null); return; }
+        var b = (w === 0) ? 0 : lw[w].start;
+        while (b > 0 && !/\s/.test(L[b - 1]) && (w === 0 || b > lw[w - 1].end)) b--;
+        starts.push(b);
+        w += counts[i];
+      });
+      var lines = [];
+      if (prefixN) lines.push({ start: 0, level: 0, sup: true });
+      var newLine = true;
+      pieces.forEach(function (p, i) {
+        if (starts[i] === null) { if (p.lineBreakAfter) newLine = true; return; }
+        if (newLine) lines.push({ start: starts[i], level: p.level });
+        newLine = p.lineBreakAfter;
+      });
+      if (v.poetry) v.lines = lines;
+      pieces.forEach(function (p, i) {
+        if (!p.jesus || starts[i] === null) return;
+        var end = L.length;
+        for (var j = i + 1; j < pieces.length; j++) { if (starts[j] !== null) { end = starts[j]; break; } }
+        while (end > starts[i] && /\s/.test(L[end - 1])) end--;
+        v.jesus.push({ start: starts[i], end: end });
       });
     }
+
+    // ========== RENDERING ==========
+    // Re-render every loaded chapter (after a highlight/note/setting change)
+    function renderChapter() {
+      document.querySelectorAll('#reader-content section.chapter').forEach(function (sec) {
+        var ch = chapterData[sec.dataset.key];
+        if (ch) sec.innerHTML = renderChapterHtml(ch);
+      });
+      applyReaderClasses();
+    }
+
+    function renderChapterHtml(ch) {
+      const data = getUserData(ensureUser());
+      const headingMap = {};
+      getHeadingsForChapter(ch.book, ch.chapter).forEach(function (h) { headingMap[h.verse] = h.heading; });
+      const curTrans = currentTranslation || 'kjv';
+      const chHighlights = data.highlights.filter(function (h) {
+        // existing highlights without translation default to 'kjv'
+        return (h.translation || 'kjv') === curTrans && h.book === ch.book && Number(h.chapter) === Number(ch.chapter);
+      });
+      const noteFor = {};
+      data.notes.forEach(function (n) { noteFor[n.highlightId] = true; });
+
+      var paraLayout = readerLayout === 'para';
+      var html = '<h1 class="chapter-title"><span class="ct-book">' + escapeHtml(ch.book) +
+        '</span><span class="ct-num">' + ch.chapter + '</span></h1>';
+      var open = null; // 'p' | 'stanza' | null
+      function close() {
+        if (open === 'p') html += '</p>';
+        else if (open === 'stanza') html += '</div>';
+        open = null;
+      }
+
+      ch.verses.forEach(function (v, i) {
+        if (headingMap[v.verse]) {
+          close();
+          html += '<div class="section-heading">' + escapeHtml(headingMap[v.verse]) + '</div>';
+        }
+        if (i === 0 && ch.subtitle && !ch.subtitleInText) {
+          close();
+          html += '<div class="psalm-title">' + escapeHtml(ch.subtitle) + '</div>';
+        }
+        if (paraLayout) {
+          var want = v.poetry ? 'stanza' : 'p';
+          if (open !== want || v.breakBefore) {
+            close();
+            html += want === 'p' ? '<p class="para">' : '<div class="stanza">';
+            open = want;
+          }
+        } else if (v.breakBefore && i > 0) {
+          html += '<div class="para-gap"></div>';
+        }
+
+        var verseHighlights = chHighlights.filter(function (h) {
+          return h.type === 'verse'
+            ? Number(h.verse) === Number(v.verse)
+            : (Number(h.verseStart) <= Number(v.verse) && Number(h.verseEnd) >= Number(v.verse));
+        });
+        var precise = verseHighlights.filter(function (h) {
+          return h.type === 'range' && Number(h.verseStart) === Number(v.verse) && Number(h.verseEnd) === Number(v.verse);
+        });
+        var verseHL = verseHighlights.find(function (h) { return h.type === 'verse'; });
+
+        var classes = ['verse-text'];
+        if (verseHL) {
+          classes.push('highlight', 'hl-' + (verseHL.color || 'gold'));
+          if (noteFor[verseHL.id]) classes.push('active-note');
+        }
+        var inline = paraLayout && !v.poetry;
+        var tag = inline ? 'span' : 'div';
+        html += '<' + tag + ' class="verse-block' + (v.poetry ? ' poetry' : '') + '" id="' +
+          verseElId(ch.book, ch.chapter, v.verse) + '" data-verse="' + v.verse + '">' +
+          '<span class="verse-num" data-verse="' + v.verse + '" title="Click to highlight this verse">' + v.verse + '</span>' +
+          (inline || v.poetry ? '' : ' ') +
+          '<span class="' + classes.join(' ') + '" data-verse="' + v.verse + '"' +
+          (verseHL ? ' data-hid="' + verseHL.id + '"' : '') + '>' +
+          renderVerseText(v, precise, noteFor, verseHL) + '</span></' + tag + '>' +
+          (inline ? ' ' : '');
+      });
+      close();
+      return html;
+    }
+
+    // Splits the verse at every highlight / words-of-Christ / poetry-line
+    // boundary and wraps each piece. Every character of v.text is emitted exactly
+    // once, in order, so DOM text offsets still equal saved highlight offsets.
+    function renderVerseText(v, precise, noteFor, verseHL) {
+      var text = v.text, len = text.length;
+      var hls = precise.map(function (h) {
+        var s = Math.max(0, Math.min(Number(h.startOffset) || 0, len));
+        var e = Math.max(s, Math.min(Number(h.endOffset) || len, len));
+        return { s: s, e: e, h: h };
+      }).filter(function (x) { return x.e > x.s; });
+      var lines = v.lines && v.lines.length ? v.lines : [{ start: 0, level: -1 }];
+      var cuts = { 0: 1 };
+      cuts[len] = 1;
+      hls.forEach(function (x) { cuts[x.s] = 1; cuts[x.e] = 1; });
+      v.jesus.forEach(function (j) { cuts[j.start] = 1; cuts[j.end] = 1; });
+      lines.forEach(function (l) { cuts[l.start] = 1; });
+      var points = Object.keys(cuts).map(Number).filter(function (p) { return p >= 0 && p <= len; })
+        .sort(function (a, b) { return a - b; });
+
+      var out = '';
+      lines.forEach(function (line, li) {
+        var lStart = line.start, lEnd = li + 1 < lines.length ? lines[li + 1].start : len;
+        var inner = '';
+        for (var k = 0; k < points.length - 1; k++) {
+          var a = points[k], b = points[k + 1];
+          if (a < lStart || b > lEnd || a === b) continue;
+          var piece = escapeHtml(text.slice(a, b));
+          // wrap innermost-out: highlights (earlier ones innermost), then words of Christ
+          hls.forEach(function (x) {
+            if (x.s <= a && x.e >= b) {
+              var cls = 'word-highlight hl-' + (x.h.color || 'gold') + (noteFor[x.h.id] && x.e === b ? ' active-note' : '');
+              piece = '<span class="' + cls + '" data-hid="' + x.h.id + '">' + piece + '</span>';
+            }
+          });
+          if (v.jesus.some(function (j) { return j.start <= a && j.end >= b; })) piece = '<span class="woj">' + piece + '</span>';
+          inner += piece;
+        }
+        if (line.level < 0) { out += inner; return; }
+        // A whole-verse highlight can't paint through block-level poetry lines, so repeat it per line
+        if (verseHL) inner = '<span class="hl-' + (verseHL.color || 'gold') + '">' + inner + '</span>';
+        out += '<span class="pl l' + Math.min(line.level, 3) + (line.sup ? ' sup' : '') + '">' + inner + '</span>';
+      });
+      return out;
+    }
+
+    function chapterOfEl(el) {
+      var sec = el && el.closest ? el.closest('section.chapter') : null;
+      return sec ? chapterData[sec.dataset.key] : null;
+    }
+
+    // Delegated clicks for every loaded chapter
+    document.getElementById('reader-content').addEventListener('click', function (e) {
+      var num = e.target.closest('.verse-num');
+      if (num) {
+        // Click verse number → highlight whole verse with selected colour
+        e.stopPropagation();
+        var ch = chapterOfEl(num);
+        var vn = parseInt(num.dataset.verse, 10);
+        var verseObj = ch && ch.verses.find(function (x) { return x.verse === vn; });
+        if (!verseObj) return;
+        addHighlight({
+          text: verseObj.text, book: ch.book, chapter: ch.chapter,
+          verse: vn, verseStart: vn, verseEnd: vn, type: 'verse', color: selectedColor
+        });
+        showToast(ch.book + ' ' + ch.chapter + ':' + vn + ' highlighted');
+        return;
+      }
+      // Click highlighted text → show context popup
+      var hl = e.target.closest('.word-highlight[data-hid], .verse-text.highlight[data-hid]');
+      if (hl) {
+        e.stopPropagation();
+        showHighlightPopup(hl.dataset.hid, e.clientX, e.clientY);
+      }
+    });
 
     // ========== HIGHLIGHT CONTEXT POPUP ==========
     var popupTargetHid = null;
@@ -1969,9 +2581,12 @@
       var startVerseEl = startNode.closest ? startNode.closest('.verse-block') : null;
       var endVerseEl = endNode.closest ? endNode.closest('.verse-block') : null;
       if (!startVerseEl || !endVerseEl) return null;
+      // Selections must stay within one chapter (continuous scroll shows several)
+      var ch = chapterOfEl(startVerseEl);
+      if (!ch || ch !== chapterOfEl(endVerseEl)) return null;
 
-      var verseStart = parseInt(startVerseEl.id.replace('v-', ''), 10);
-      var verseEnd = parseInt(endVerseEl.id.replace('v-', ''), 10);
+      var verseStart = parseInt(startVerseEl.dataset.verse, 10);
+      var verseEnd = parseInt(endVerseEl.dataset.verse, 10);
       var selectedText = sel.toString();
       if (!selectedText || !selectedText.trim()) return null;
 
@@ -1979,7 +2594,7 @@
 
       // Single-verse: compute offsets directly from DOM positions
       if (verseStart === verseEnd) {
-        var verseObj = currentVerses.find(function (x) { return Number(x.verse) === verseStart; });
+        var verseObj = ch.verses.find(function (x) { return Number(x.verse) === verseStart; });
         var plain = verseObj ? verseObj.text : '';
         var verseTextEl = startVerseEl.querySelector('.verse-text');
         if (verseTextEl && plain) {
@@ -2003,8 +2618,8 @@
 
       return {
         text: selectedText.replace(/\s+/g, ' ').trim(),
-        book: currentBook,
-        chapter: currentChapter,
+        book: ch.book,
+        chapter: ch.chapter,
         verseStart: verseStart,
         verseEnd: verseEnd,
         verse: verseStart,
@@ -2077,37 +2692,6 @@
       openNoteModal(null, pendingSelection);
       window.getSelection().removeAllRanges();
       document.getElementById('selection-bar').classList.remove('visible');
-    });
-
-    document.getElementById('btn-add-note').addEventListener('click', function () {
-      if (pendingSelection) {
-        pendingSelection.color = selectedColor;
-        openNoteModal(null, pendingSelection);
-      }
-    });
-
-    document.getElementById('btn-highlight-verse').addEventListener('click', function () {
-      var info = getSelectionInfo() || pendingSelection;
-      if (info) {
-        var vn = info.verseStart;
-        var verseObj = currentVerses.find(function (x) { return x.verse === vn; });
-        addHighlight({
-          text: verseObj ? verseObj.text : info.text,
-          book: currentBook,
-          chapter: currentChapter,
-          verse: vn,
-          verseStart: vn,
-          verseEnd: vn,
-          type: 'verse',
-          color: selectedColor
-        });
-        window.getSelection().removeAllRanges();
-        document.getElementById('selection-bar').classList.remove('visible');
-        pendingSelection = null;
-        showToast('Verse ' + vn + ' highlighted');
-        return;
-      }
-      showToast('Select text or click a verse number first');
     });
 
     function addHighlight(sel) {
@@ -2203,7 +2787,7 @@
           renderChapterGrid();
           loadChapter(currentBook, currentChapter).then(function () {
             setTimeout(function () {
-              var el = document.getElementById('v-' + verse);
+              var el = getVerseEl(currentBook, currentChapter, verse);
               if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }, 300);
           });
@@ -2484,7 +3068,7 @@
     function applyBibleFontSize() {
       var content = document.getElementById('reader-content');
       if (content) {
-        content.style.setProperty('--bible-font-size', (1.15 * bibleFontScale) + 'rem');
+        content.style.setProperty('--bible-font-size', (1.2 * bibleFontScale) + 'rem');
       }
       var label = document.getElementById('font-size-label');
       if (label) label.textContent = Math.round(bibleFontScale * 100) + '%';
@@ -2509,6 +3093,125 @@
       if (up) up.addEventListener('click', function () { changeBibleFontSize(FONT_STEP); });
       if (down) down.addEventListener('click', function () { changeBibleFontSize(-FONT_STEP); });
     })();
+
+    // ========== READING SETTINGS ==========
+    var READING_FONTS = {
+      garamond: "'EB Garamond', Georgia, 'Times New Roman', serif",
+      georgia: "Georgia, 'Times New Roman', serif",
+      sans: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+    };
+
+    function applyReaderClasses() {
+      var content = document.getElementById('reader-content');
+      if (!content) return;
+      content.classList.toggle('no-vnums', !showVerseNums);
+      content.classList.toggle('red-letter', redLetter);
+      content.style.setProperty('--reading-font', READING_FONTS[readerFont] || READING_FONTS.garamond);
+    }
+
+    function syncSettingsUI() {
+      var current = {
+        theme: document.documentElement.getAttribute('data-theme') || 'paper',
+        layout: readerLayout,
+        font: readerFont,
+        vnums: showVerseNums ? 'show' : 'hide',
+        scroll: scrollMode,
+        redletter: redLetter ? 'on' : 'off'
+      };
+      document.querySelectorAll('#settings-pop .seg').forEach(function (seg) {
+        var key = seg.dataset.setting;
+        seg.querySelectorAll('button').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.value === current[key]);
+        });
+      });
+    }
+
+    function applySetting(key, value) {
+      if (key === 'theme') {
+        document.documentElement.setAttribute('data-theme', value);
+        storageSet('puritan_theme', value);
+      } else if (key === 'layout') {
+        readerLayout = value;
+        storageSet('puritan_layout', value);
+        renderChapter();
+      } else if (key === 'font') {
+        readerFont = value;
+        storageSet('puritan_font', value);
+        applyReaderClasses();
+      } else if (key === 'vnums') {
+        showVerseNums = value !== 'hide';
+        storageSet('puritan_vnums', value);
+        applyReaderClasses();
+      } else if (key === 'redletter') {
+        redLetter = value === 'on';
+        storageSet('puritan_redletter', value);
+        applyReaderClasses();
+      } else if (key === 'scroll') {
+        scrollMode = value;
+        storageSet('puritan_scroll', value);
+        if (value === 'continuous') maybeLoadNext();
+        else if (loadedSections.length > 1) loadChapter(currentBook, currentChapter);
+      }
+      syncSettingsUI();
+    }
+
+    (function initSettings() {
+      var btn = document.getElementById('btn-settings');
+      var pop = document.getElementById('settings-pop');
+      if (!btn || !pop) return;
+      function setOpen(open) {
+        pop.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setOpen(!pop.classList.contains('open'));
+      });
+      pop.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var b = e.target.closest('.seg button');
+        if (b) applySetting(b.parentElement.dataset.setting, b.dataset.value);
+      });
+      document.addEventListener('click', function () { setOpen(false); });
+      window.closeSettings = function () { setOpen(false); };
+      applyReaderClasses();
+      syncSettingsUI();
+    })();
+
+    // ========== FOCUS MODE ==========
+    function setFocusMode(on) {
+      document.body.classList.toggle('focus-mode', on);
+      storageSet('puritan_focus', on ? 'true' : 'false');
+      if (window.closeSettings) window.closeSettings();
+    }
+    document.getElementById('btn-focus').addEventListener('click', function () { setFocusMode(true); });
+    document.getElementById('focus-exit').addEventListener('click', function () { setFocusMode(false); });
+    if (storageGet('puritan_focus') === 'true') document.body.classList.add('focus-mode');
+
+    // ========== KEYBOARD SHORTCUTS ==========
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      var t = e.target;
+      var typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+      if (typing) return;
+      if (document.getElementById('note-modal').classList.contains('open')) return;
+      if (document.getElementById('app-screen').style.display !== 'flex') return;
+
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goPrevChapter(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); goNextChapter(); }
+      else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); setFocusMode(!document.body.classList.contains('focus-mode')); }
+      else if (e.key === '/') {
+        e.preventDefault();
+        setFocusMode(false);
+        var s = document.getElementById('scripture-search-input');
+        if (s) s.focus();
+      }
+      else if (e.key === 'Escape') {
+        if (window.closeSettings) window.closeSettings();
+        hideHighlightPopup();
+        if (document.body.classList.contains('focus-mode')) setFocusMode(false);
+      }
+    });
 
     // ========== UI HELPERS ==========
     function showToast(msg) {
@@ -2756,7 +3459,7 @@
         loadChapter(currentBook, currentChapter).then(function () {
           if (ref.verseStart) {
             setTimeout(function () {
-              var el = document.getElementById('v-' + ref.verseStart);
+              var el = getVerseEl(ref.book, ref.chapter, ref.verseStart);
               if (el) {
                 el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 el.style.outline = '2px solid var(--gold)';
